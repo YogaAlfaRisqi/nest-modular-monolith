@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+
 import { Logger } from '@nestjs/common';
-import { DomainExceptionFilter } from './shared/exceptions/domain-exception.filter';
+import { AppModule } from './app.module.js';
+import { DomainExceptionFilter } from './shared/exceptions/domain-exception.filter.js';
+
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');

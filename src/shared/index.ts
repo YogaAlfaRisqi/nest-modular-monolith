@@ -1,2 +1,2 @@
-export * from './decorators';
-export * from './guards';
+export * from './decorators/index.js';
+export * from './guards/index.js';

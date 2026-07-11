@@ -1,3 +1,3 @@
-export * from './roles.guard';
-export * from './jwt-auth.guard';
-export * from './permissions.guard';
+export * from './roles.guard.js';
+export * from './jwt-auth.guard.js';
+export * from './permissions.guard.js';

@@ -5,7 +5,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { DomainException } from './domain-exception.base';
+import { DomainException } from './domain-exception.base.js';
 
 @Catch(DomainException)
 export class DomainExceptionFilter implements ExceptionFilter {
