@@ -1,257 +1,67 @@
-# 🚀 NestForge – Enterprise NestJS Boilerplate
+# 🚀 Devship Pro – NestJS SaaS Starter Kit
 
-**NestForge** is a modern, production-ready NestJS boilerplate built from scratch to accelerate backend development while following real-world engineering practices.
+**Devship Pro** is a **100% free and open-source** NestJS SaaS starter kit designed to help developers **ship real SaaS products faster**.
 
-Designed as a reusable foundation for:
-
-* ERP Systems
-* POS Applications
-* Inventory Management
-* SaaS Platforms
-* Internal Business Tools
-* Enterprise APIs
-
-This project focuses on clean architecture, security, maintainability, and scalability.
----
-
-## 🎯 Goals
-
-Most NestJS projects repeatedly implement the same foundation:
-
-* Authentication
-* Authorization
-* Database setup
-* Validation
-* Logging
-* API documentation
-
-NestForge solves that by providing a solid starting point so developers can focus on business logic instead of rebuilding infrastructure.
+No paywalls.  
+No locked features.  
+Just a solid, production-ready foundation.
 
 ---
 
-## ✨ Features
+## 💚 Free & Open Source
 
-### 🔐 Authentication & Security
+This project is **completely free** under the **MIT License**.
 
-* JWT Access Token Authentication
-* Refresh Token Rotation
-* Password Hashing with bcrypt
-* Email Verification
-* Forgot Password & Reset Password
-* Session Management
-* Rate Limiting
+You can:
+- ✅ Use it for personal projects
+- ✅ Use it for commercial SaaS products
+- ✅ Modify it however you want
+- ✅ Deploy it to production
 
-### 🛡 Authorization
-
-* Role-Based Access Control (RBAC)
-* Permission-Based Authorization
-* Custom Guards
-* Custom Decorators
-
-### 🗄 Database
-
-* PostgreSQL
-* Prisma ORM
-* Database Migrations
-* Seed Support
-
-### 📘 API Documentation
-
-* Swagger/OpenAPI
-* Request Validation
-* Standardized API Responses
-
-### 🏗 Architecture
-
-* Modular Monolith
-* DDD-lite Structure
-* Service Layer Pattern
-* Repository Pattern
-* Clean Separation of Concerns
-
-### ⚙ Developer Experience
-
-* TypeScript
-* ESLint
-* Prettier
-* Husky
-* Conventional Commits
-
-### 🐳 DevOps
-
-* Docker
-* Docker Compose
-* Environment Configuration
-* GitHub Actions CI
+If it helps you, all I ask is:
+- ⭐ Star the repo
+- ☕ Consider supporting the work (optional)
 
 ---
 
-## 📂 Project Structure
+## ✨ What’s Included
 
-```text
-src
-│
-├── common
-│   ├── decorators
-│   ├── filters
-│   ├── guards
-│   ├── interceptors
-│   └── utils
-│
-├── config
-│
-├── prisma
-│
-├── modules
-│   ├── auth
-│   ├── users
-│   ├── roles
-│   └── permissions
-│
-├── shared
-│
-└── app.module.ts
-```
+- 🔐 Authentication (JWT Access + Refresh tokens)
+- 🏢 Multi-tenancy (organizations / workspaces)
+- 🛡️ Role-Based Access Control (RBAC)
+- 💳 Subscription billing (Stripe & LemonSqueezy)
+- 📊 Plan limits & usage enforcement
+- 📧 Email system with templates
+- 🧩 Clean, modular NestJS architecture
+- 📘 Swagger API documentation
+- 🐳 Docker-ready setup
+
+This is **not a demo** — it’s meant to be used in real products.
+
+---
+
+## 🎯 Who Is This For?
+
+Devship Pro is built for:
+
+- Indie hackers launching SaaS ideas
+- Startup founders validating products
+- Agencies building multi-tenant apps
+- Backend developers tired of rebuilding auth & billing
+- Teams that want a clean NestJS base they can trust
+
+If you want to focus on **your product logic**, not boilerplate — this is for you.
 
 ---
 
 ## 🚀 Quick Start
 
-### Clone Repository
-
 ```bash
-git clone https://github.com/your-username/nestforge.git
+git clone https://github.com/YogaAlfaRisqi/nest-modular-monolith.git
+cd nestjs-saas-starter
 
-cd nestforge
-```
-
-### Install Dependencies
-
-```bash
 pnpm install
-```
-
-### Environment Setup
-
-```bash
 cp .env.example .env
-```
 
-Configure:
-
-```env
-DATABASE_URL=
-JWT_SECRET=
-JWT_REFRESH_SECRET=
-PORT=3000
-```
-
-### Start PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-### Run Database Migration
-
-```bash
-pnpm prisma migrate dev
-```
-
-### Start Development Server
-
-```bash
+docker-compose -f docker-compose.dev.yml up -d
 pnpm run start:dev
-```
-
----
-
-## 📚 Roadmap
-
-### v0.1.0
-
-* NestJS Base Project
-* Configuration Module
-* Prisma Setup
-
-### v0.2.0
-
-* JWT Authentication
-* User Registration
-* User Login
-
-### v0.3.0
-
-* Refresh Token Rotation
-* Session Management
-
-### v0.4.0
-
-* RBAC
-* Permissions
-
-### v0.5.0
-
-* Email Verification
-* Forgot Password
-
-### v0.6.0
-
-* Swagger Documentation
-
-### v0.7.0
-
-* Docker Support
-
-### v0.8.0
-
-* Testing
-
-### v0.9.0
-
-* CI/CD
-
-### v1.0.0
-
-* Production Ready Release
-
----
-
-## 🧪 Commit Convention
-
-This project follows Conventional Commits.
-
-Examples:
-
-```bash
-feat(auth): implement refresh token rotation
-
-feat(users): create user module
-
-fix(auth): validate expired refresh token
-
-refactor(prisma): extract prisma service
-
-docs(readme): update installation guide
-```
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-Feel free to use it in personal, educational, or commercial projects.
-
----
-
-## ⭐ Support
-
-If this project helps you:
-
-* Star the repository
-* Fork it
-* Contribute improvements
-* Share feedback
-
-Happy Building 🚀

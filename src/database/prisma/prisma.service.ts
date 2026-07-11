@@ -5,7 +5,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from 'generated/prisma/client';
+import { PrismaClient } from '@prisma/client/extension';
 
 @Injectable()
 export class PrismaService
@@ -23,13 +23,23 @@ export class PrismaService
     });
   }
 
-  async onModuleInit() {
+  async onModuleInit(): Promise<void> {
     await this.$connect();
     this.logger.log('✅ Database connected');
   }
 
-  async onModuleDestroy() {
+  async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
     this.logger.log('Database disconnected');
   }
+
+  // async onModuleInit() {
+  //   await this.$connect();
+  //   this.logger.log('✅ Database connected');
+  // }
+
+  // async onModuleDestroy() {
+  //   await this.$disconnect();
+  //   this.logger.log('Database disconnected');
+  // }
 }

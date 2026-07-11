@@ -1,15 +1,11 @@
 # 🏗️ Modular Monolith — NestJS Backend Architecture
-
 Proyek ini menerapkan pola arsitektur **Modular Monolith** menggunakan **NestJS**, **Prisma ORM**, dan prinsip-prinsip **Clean Architecture** / **Domain-Driven Design (DDD)**. Seluruh domain bisnis dikemas dalam modul-modul yang mandiri dan terisolasi, namun tetap berjalan dalam satu proses deployment.
-
 ---
-
 ## 📐 Filosofi Arsitektur
 
 ### Apa itu Modular Monolith?
 
 **Modular Monolith** adalah pendekatan di mana aplikasi dibangun sebagai satu unit deployment tunggal, tetapi secara internal dibagi menjadi modul-modul dengan batas yang jelas (*bounded context*) — mandiri seperti microservices, tanpa kompleksitas jaringan dan distribusi.
-
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                     MONOLITH PROCESS                     │
@@ -32,7 +28,6 @@ Proyek ini menerapkan pola arsitektur **Modular Monolith** menggunakan **NestJS*
 ```
 
 ### Prinsip Desain
-
 | Prinsip | Penerapan dalam Proyek |
 |---|---|
 | **Dependency Inversion** | Use-case hanya bergantung pada interface repository, bukan implementasi Prisma |
@@ -41,11 +36,9 @@ Proyek ini menerapkan pola arsitektur **Modular Monolith** menggunakan **NestJS*
 | **Single Responsibility** | Satu use-case = satu operasi bisnis |
 | **Loose Coupling** | Komunikasi antar modul melalui adapter & public service interface |
 | **High Cohesion** | Semua yang berkaitan dengan satu domain dikelompokkan dalam satu modul |
-
 ---
 
 ## 🗂️ Struktur Proyek
-
 ```
 src/
 ├── config/                   # Konfigurasi global (app, database)
@@ -63,7 +56,6 @@ src/
 ```
 
 ---
-
 ## 🧩 Anatomi Standar Setiap Modul
 
 Setiap modul mengikuti struktur berlapis yang konsisten berdasarkan Clean Architecture:
@@ -102,9 +94,7 @@ modules/<nama-modul>/
 ```
 
 ---
-
 ## 🔄 Dependency Rule
-
 ```
 HTTP Request
      │
@@ -132,9 +122,7 @@ HTTP Request
 ```
 
 **Aturan mutlak:** Dependency hanya boleh mengarah ke dalam (dari luar ke dalam domain). Domain tidak boleh tahu apapun tentang framework, database, atau HTTP.
-
 ---
-
 ## 🔗 Komunikasi Antar Modul
 
 ```
@@ -183,7 +171,6 @@ Module Auth ingin data dari Module User:
 ## 🛡️ Shared Kernel
 
 Lihat → [`src/shared/README.md`](src/shared/README.md)
-
 ---
 
 ## 🚀 Memulai Proyek
@@ -230,7 +217,6 @@ npm run test:cov
 # E2E test
 npm run test:e2e
 ```
-
 ---
 
 ## 🧠 Panduan Pengembangan
@@ -243,7 +229,6 @@ npm run test:e2e
 4. Daftarkan sebagai provider di `<modul>.module.ts`
 
 ### Menambahkan Modul Baru
-
 1. Buat struktur folder lengkap sesuai anatomi standar
 2. Definisikan entity & repository interface di `domain/`
 3. Implementasikan use-cases
@@ -252,7 +237,6 @@ npm run test:e2e
 6. Import modul di `AppModule`
 
 ### Konvensi Penamaan
-
 | Artefak | Konvensi | Contoh |
 |---|---|---|
 | Entity | `<nama>.entity.ts` | `user.entity.ts` |
