@@ -6,7 +6,7 @@ CREATE TYPE "VerificationTokenType" AS ENUM ('EMAIL_VERIFICATION', 'PASSWORD_RES
 
 -- CreateTable
 CREATE TABLE "tenants" (
-    "id" TEXT NOT NULL,
+    "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
@@ -22,8 +22,8 @@ CREATE TABLE "tenants" (
 
 -- CreateTable
 CREATE TABLE "users" (
-    "id" TEXT NOT NULL,
-    "tenantId" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "tenantId" UUID NOT NULL,
     "email" CITEXT NOT NULL,
     "password" TEXT NOT NULL,
     "firstName" TEXT,
@@ -37,17 +37,17 @@ CREATE TABLE "users" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "deletedAt" TIMESTAMP(3),
-    "createdBy" TEXT,
-    "updatedBy" TEXT,
-    "deletedBy" TEXT,
+    "createdBy" UUID,
+    "updatedBy" UUID,
+    "deletedBy" UUID,
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "refresh_tokens" (
-    "id" TEXT NOT NULL,
-    "userId" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
     "tokenHash" TEXT NOT NULL,
     "deviceId" TEXT,
     "deviceName" TEXT,
@@ -64,8 +64,8 @@ CREATE TABLE "refresh_tokens" (
 
 -- CreateTable
 CREATE TABLE "verification_tokens" (
-    "id" TEXT NOT NULL,
-    "userId" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
     "tokenHash" TEXT NOT NULL,
     "type" "VerificationTokenType" NOT NULL,
     "attempts" INTEGER NOT NULL DEFAULT 0,
@@ -78,7 +78,7 @@ CREATE TABLE "verification_tokens" (
 
 -- CreateTable
 CREATE TABLE "permissions" (
-    "id" TEXT NOT NULL,
+    "id" UUID NOT NULL,
     "code" TEXT NOT NULL,
     "resource" TEXT NOT NULL,
     "action" TEXT NOT NULL,
@@ -90,8 +90,8 @@ CREATE TABLE "permissions" (
 
 -- CreateTable
 CREATE TABLE "roles" (
-    "id" TEXT NOT NULL,
-    "tenantId" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "tenantId" UUID NOT NULL,
     "code" TEXT NOT NULL,
     "displayName" TEXT NOT NULL,
     "description" TEXT,
@@ -100,41 +100,41 @@ CREATE TABLE "roles" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "deletedAt" TIMESTAMP(3),
-    "createdBy" TEXT,
-    "updatedBy" TEXT,
-    "deletedBy" TEXT,
+    "createdBy" UUID,
+    "updatedBy" UUID,
+    "deletedBy" UUID,
 
     CONSTRAINT "roles_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "user_roles" (
-    "userId" TEXT NOT NULL,
-    "roleId" TEXT NOT NULL,
+    "userId" UUID NOT NULL,
+    "roleId" UUID NOT NULL,
     "assignedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "assignedBy" TEXT,
+    "assignedBy" UUID,
 
     CONSTRAINT "user_roles_pkey" PRIMARY KEY ("userId","roleId")
 );
 
 -- CreateTable
 CREATE TABLE "role_permissions" (
-    "roleId" TEXT NOT NULL,
-    "permissionId" TEXT NOT NULL,
+    "roleId" UUID NOT NULL,
+    "permissionId" UUID NOT NULL,
     "assignedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "assignedBy" TEXT,
+    "assignedBy" UUID,
 
     CONSTRAINT "role_permissions_pkey" PRIMARY KEY ("roleId","permissionId")
 );
 
 -- CreateTable
 CREATE TABLE "audit_logs" (
-    "id" TEXT NOT NULL,
-    "tenantId" TEXT NOT NULL,
-    "userId" TEXT,
+    "id" UUID NOT NULL,
+    "tenantId" UUID NOT NULL,
+    "userId" UUID,
     "action" TEXT NOT NULL,
     "resource" TEXT NOT NULL,
-    "resourceId" TEXT NOT NULL,
+    "resourceId" UUID NOT NULL,
     "oldValues" JSONB,
     "newValues" JSONB,
     "ipAddress" TEXT,
@@ -149,6 +149,9 @@ CREATE UNIQUE INDEX "tenants_slug_key" ON "tenants"("slug");
 
 -- CreateIndex
 CREATE INDEX "tenants_slug_idx" ON "tenants"("slug");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
 CREATE INDEX "users_tenantId_email_idx" ON "users"("tenantId", "email");
@@ -199,7 +202,13 @@ CREATE INDEX "roles_tenantId_deletedAt_idx" ON "roles"("tenantId", "deletedAt");
 CREATE UNIQUE INDEX "roles_tenantId_code_key" ON "roles"("tenantId", "code");
 
 -- CreateIndex
+CREATE INDEX "user_roles_userId_idx" ON "user_roles"("userId");
+
+-- CreateIndex
 CREATE INDEX "user_roles_roleId_idx" ON "user_roles"("roleId");
+
+-- CreateIndex
+CREATE INDEX "role_permissions_roleId_idx" ON "role_permissions"("roleId");
 
 -- CreateIndex
 CREATE INDEX "role_permissions_permissionId_idx" ON "role_permissions"("permissionId");
@@ -212,33 +221,3 @@ CREATE INDEX "audit_logs_resource_resourceId_idx" ON "audit_logs"("resource", "r
 
 -- CreateIndex
 CREATE INDEX "audit_logs_createdAt_idx" ON "audit_logs"("createdAt");
-
--- AddForeignKey
-ALTER TABLE "users" ADD CONSTRAINT "users_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "tenants"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "verification_tokens" ADD CONSTRAINT "verification_tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "roles" ADD CONSTRAINT "roles_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "tenants"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "user_roles" ADD CONSTRAINT "user_roles_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES "roles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "role_permissions" ADD CONSTRAINT "role_permissions_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES "roles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "role_permissions" ADD CONSTRAINT "role_permissions_permissionId_fkey" FOREIGN KEY ("permissionId") REFERENCES "permissions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "tenants"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
