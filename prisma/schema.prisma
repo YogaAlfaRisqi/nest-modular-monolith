@@ -12,7 +12,10 @@ datasource db {
   provider = "postgresql"
 }
 
+// ============================================================================
 // ENUMS
+// ============================================================================
+
 enum UserStatus {
   PENDING
   ACTIVE
@@ -27,237 +30,243 @@ enum VerificationTokenType {
   MAGIC_LINK
 }
 
-// TENANT
+// ============================================================================
+// MODULE: TENANT
+// ============================================================================
+
 model Tenant {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  isActive    Boolean  @default(true)
-  timezone    String   @default("UTC")
-  locale      String   @default("en")
-  currency    String   @default("USD")
-  plan        String?
+  id       String  @id @default(uuid(7)) @db.Uuid
+  name     String
+  slug     String  @unique
+  isActive Boolean @default(true)
+  timezone String  @default("UTC")
+  locale   String  @default("en")
+  currency String  @default("USD")
+  plan     String?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  users       User[]
-  roles       Role[]
-  auditLogs   AuditLog[]
+  // Tidak ada `users User[]`, `roles Role[]`, `auditLogs AuditLog[]` di sini.
+  // Modul Tenant tidak perlu (dan tidak boleh) tahu siapa saja yang
+  // mereferensikan dirinya — itu tanggung jawab modul masing-masing.
 
   @@index([slug])
   @@map("tenants")
 }
 
-// USERS
+// ============================================================================
+// MODULE: USER
+// ============================================================================
+
 model User {
-  id                String   @id @default(cuid())
+  id String @id @default(uuid(7)) @db.Uuid
 
-  tenantId          String
-  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Referensi ke modul Tenant — ID polos, divalidasi via
+  // `ITenantAdapter -> TenantPublicService.exists(tenantId)` di use-case,
+  // bukan oleh FK constraint.
+  tenantId String @db.Uuid
 
-  email             String   @db.Citext
-  password          String
+  email    String @unique @db.Citext
+  password String
 
-  firstName         String?
-  lastName          String?
-  displayName       String?
+  firstName   String?
+  lastName    String?
+  displayName String?
+  avatarUrl   String?
 
-  avatarUrl         String?
+  status UserStatus @default(PENDING)
 
-  status            UserStatus @default(PENDING)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
 
-  emailVerifiedAt   DateTime?
-  lastLoginAt       DateTime?
+  version Int @default(1)
 
-  version           Int      @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  deletedAt         DateTime?
+  createdBy String? @db.Uuid
+  updatedBy String? @db.Uuid
+  deletedBy String? @db.Uuid
 
-  createdBy         String?
-  updatedBy         String?
-  deletedBy         String?
-
-  roles             UserRole[]
-
-  refreshTokens     RefreshToken[]
-  verificationTokens VerificationToken[]
-
-  auditLogs         AuditLog[]
+  // Tidak ada `roles UserRole[]`, `refreshTokens RefreshToken[]`,
+  // `verificationTokens VerificationToken[]`, `auditLogs AuditLog[]`.
+  // Modul Auth/Role/AuditLog masing-masing yang menyimpan userId,
+  // bukan tanggung jawab User untuk tahu balik ke mereka.
 
   @@unique([tenantId, email])
-
   @@index([tenantId, email])
   @@index([tenantId, status])
   @@index([tenantId, deletedAt])
   @@index([tenantId, createdAt])
-
   @@map("users")
 }
 
-// REFRESH TOKENS
+// ============================================================================
+// MODULE: AUTH (RefreshToken & VerificationToken)
+// ============================================================================
+
 model RefreshToken {
-  id            String   @id @default(cuid())
+  id String @id @default(uuid(7)) @db.Uuid
 
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Referensi ke modul User — ID polos, divalidasi via
+  // `IUserAdapter -> UserPublicService.findById(userId)`.
+  userId String @db.Uuid
 
-  tokenHash     String   @unique
+  tokenHash String @unique
 
-  deviceId      String?
-  deviceName    String?
+  deviceId   String?
+  deviceName String?
 
-  browser       String?
-  platform      String?
+  browser  String?
+  platform String?
 
-  ipAddress     String?
-  userAgent     String?
+  ipAddress String?
+  userAgent String?
 
-  expiresAt     DateTime
-  revokedAt     DateTime?
+  expiresAt DateTime
+  revokedAt DateTime?
 
-  createdAt     DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([expiresAt])
-
   @@map("refresh_tokens")
 }
 
-
-// VERIFICATION TOKENS
 model VerificationToken {
-  id            String   @id @default(cuid())
+  id String @id @default(uuid(7)) @db.Uuid
 
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
 
-  tokenHash     String   @unique
+  tokenHash String @unique
 
-  type          VerificationTokenType
+  type VerificationTokenType
 
-  attempts      Int      @default(0)
+  attempts Int @default(0)
 
-  expiresAt     DateTime
-  usedAt        DateTime?
+  expiresAt DateTime
+  usedAt    DateTime?
 
-  createdAt     DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@index([userId, type])
   @@index([expiresAt])
-
   @@map("verification_tokens")
 }
 
+// ============================================================================
+// MODULE: ROLE (RBAC — Permission, Role, UserRole, RolePermission)
+// ============================================================================
 
-// PERMISSIONS
 model Permission {
-  id            String   @id @default(cuid())
-  code          String   @unique
-  resource      String
-  action        String
-  description   String?
-  createdAt     DateTime @default(now())
-  roles         RolePermission[]
+  id          String  @id @default(uuid(7)) @db.Uuid
+  code        String  @unique
+  resource    String
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  // Tidak ada `roles RolePermission[]` — lihat RolePermission di bawah.
 
   @@index([resource, action])
-
   @@map("permissions")
 }
 
-// ROLES
 model Role {
-  id            String   @id @default(cuid())
+  id String @id @default(uuid(7)) @db.Uuid
 
-  tenantId      String
-  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Referensi ke modul Tenant — ID polos.
+  tenantId String @db.Uuid
 
-  code          String
-  displayName   String
+  code        String
+  displayName String
+  description String?
 
-  description   String?
+  isSystem Boolean @default(false)
 
-  isSystem      Boolean  @default(false)
+  version Int @default(1)
 
-  version       Int      @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  deletedAt     DateTime?
+  createdBy String? @db.Uuid
+  updatedBy String? @db.Uuid
+  deletedBy String? @db.Uuid
 
-  createdBy     String?
-  updatedBy     String?
-  deletedBy     String?
-
-  users         UserRole[]
-  permissions   RolePermission[]
+  // Tidak ada `users UserRole[]`, `permissions RolePermission[]`.
 
   @@unique([tenantId, code])
-
   @@index([tenantId])
   @@index([tenantId, deletedAt])
-
   @@map("roles")
 }
 
-// USER ROLES
+// Tabel pivot User <-> Role. Keduanya adalah referensi lintas modul murni
+// (User = modul User, Role = modul Role) sehingga KEDUA sisi memakai ID
+// polos tanpa @relation — bukan hanya salah satu sisi. Ini tabel milik
+// modul Role (tempat use-case `AssignRole` hidup), yang memvalidasi
+// `userId` lewat `IUserAdapter` sebelum insert.
 model UserRole {
-  userId        String
-  roleId        String
+  userId String @db.Uuid
+  roleId String @db.Uuid
 
-  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role          Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
-
-  assignedAt    DateTime @default(now())
-  assignedBy    String?
+  assignedAt DateTime @default(now())
+  assignedBy String?  @db.Uuid
 
   @@id([userId, roleId])
-
+  @@index([userId])
   @@index([roleId])
-
   @@map("user_roles")
 }
 
-// ROLE PERMISSIONS
+// Tabel pivot Role <-> Permission. Sama-sama bagian dari bounded context
+// RBAC (modul Role), tetap ditulis dengan ID polos demi konsistensi pola
+// "No DB Constraints" di seluruh schema, bukan hanya lintas modul.
 model RolePermission {
-  roleId        String
-  permissionId  String
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
 
-  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission    Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
-
-  assignedAt    DateTime @default(now())
-  assignedBy    String?
+  assignedAt DateTime @default(now())
+  assignedBy String?  @db.Uuid
 
   @@id([roleId, permissionId])
-
+  @@index([roleId])
   @@index([permissionId])
-
   @@map("role_permissions")
 }
 
+// ============================================================================
+// MODULE: AUDIT LOG
+// ============================================================================
+// AuditLog sengaja didesain paling independen: ia mencatat jejak lintas
+// SEMUA modul, sehingga tidak boleh ikut ter-cascade-delete saat Tenant
+// atau User yang direferensikannya dihapus/dinonaktifkan. Baris log wajib
+// tetap ada sebagai bukti audit meski entitas sumbernya sudah tidak ada.
 
-// AUDIT LOGS
 model AuditLog {
-  id            String   @id @default(cuid())
-  tenantId      String
-  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  userId        String?
-  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action        String
-  resource      String
-  resourceId    String
-  oldValues     Json?
-  newValues     Json?
-  ipAddress     String?
-  userAgent     String?
-  createdAt     DateTime @default(now())
+  id String @id @default(uuid(7)) @db.Uuid
+
+  tenantId String  @db.Uuid
+  userId   String? @db.Uuid
+
+  action     String
+  resource   String
+  resourceId String @db.Uuid
+
+  oldValues Json?
+  newValues Json?
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
 
   @@index([tenantId])
   @@index([resource, resourceId])
   @@index([createdAt])
-
   @@map("audit_logs")
 }
+

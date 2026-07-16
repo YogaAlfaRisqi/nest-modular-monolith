@@ -1,14 +1,22 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 import { DomainExceptionFilter } from './shared/exceptions/domain-exception.filter.js';
-
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
   app.useGlobalFilters(new DomainExceptionFilter());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      transformOptions: {
+        enableImplicitConversion: true, // <- tambahkan ini
+      },
+    }),
+  );
   const port = process.env.PORT ?? 3000;
 
   // Global prefix

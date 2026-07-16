@@ -4,16 +4,13 @@ import {
   MinLength,
   MaxLength,
   Matches,
+  IsOptional,
+  IsUrl,
 } from 'class-validator';
 
 export class CreateUserDto {
-  @IsString()
-  @MinLength(2)
-  @MaxLength(100)
-  name: string;
-
   @IsEmail()
-  email: string;
+  email!: string;
 
   @IsString()
   @MinLength(8)
@@ -22,5 +19,24 @@ export class CreateUserDto {
     message:
       'Password must contain at least one uppercase letter, one lowercase letter, and one number',
   })
-  password: string;
+  password!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  firstName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  lastName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  displayName?: string;
+
+  @IsOptional()
+  @IsUrl()
+  avatarUrl?: string;
 }
