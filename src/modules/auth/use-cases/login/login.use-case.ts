@@ -18,6 +18,7 @@ import {
 } from '../../domain/repositories/token-hasher.interface.js';
 import { InvalidCredentialsException } from '../../domain/errors/invalid-credential.exception.js';
 import { RefreshTokenEntity } from '../../domain/entities/refresh-token.entity.js';
+import { randomBytes, randomUUID } from 'crypto';
 
 export type LoginInput = {
   tenantId: string;

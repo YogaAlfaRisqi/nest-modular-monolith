@@ -1,17 +1,13 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { IUserAdapter, AdapterUser } from './user.adapter.interface.js';
+import { USER_PUBLIC_SERVICE } from '../../../user/public/user-public.service.interface.js';
 
 /**
  * Bentuk yang dibutuhkan dari `IUserPublicService` milik modul User.
- * Didefinisikan ulang di sini (independen dari modul User) — lihat pola
- * yang sama di `TenantAdapter`/`RoleAdapter` pada modul User.
- *
- * PENTING: `create()` di sini BELUM ada di `IUserPublicService` versi awal
- * modul User (yang cuma punya findById/findByEmail/existsByEmail/
- * verifyPassword). Tambahkan method ini ke `user-public.service.interface.ts`
- * dan `user-public.service.ts` di modul User — cukup delegasikan ke
- * `CreateUserUseCase` yang sudah ada di sana. Lihat README.md modul ini
- * untuk potongan kode lengkapnya.
+ * Type ini didefinisikan ulang secara independen (decoupling compile-time),
+ * TAPI token DI-nya (USER_PUBLIC_SERVICE) WAJIB diimpor dari modul User —
+ * bukan dibuat Symbol baru di sini — supaya provider yang di-register
+ * UserModule dan yang di-inject di sini merujuk ke instance Symbol yang sama.
  */
 export interface UserPublicServiceShape {
   create(input: {
@@ -28,8 +24,6 @@ export interface UserPublicServiceShape {
   ): Promise<AdapterUser | null>;
   findById(tenantId: string, id: string): Promise<AdapterUser | null>;
 }
-
-export const USER_PUBLIC_SERVICE = Symbol('USER_PUBLIC_SERVICE');
 
 @Injectable()
 export class UserAdapter implements IUserAdapter {

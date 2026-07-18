@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UserAdapter } from '../../adapters/user/user.adapter.js';
 import type { IUserAdapter } from '../../adapters/user/user.adapter.interface.js';
-import type { AccessTokenPayload } from '../../domain/repositories/access-token.interface.js';
+import { AccessTokenPayload } from '../../domain/repositories/acces-token.interface.js';
 
 /**
  * JwtStrategy — dipakai `JwtAuthGuard` (`AuthGuard('jwt')`) untuk endpoint
@@ -21,6 +21,9 @@ import type { AccessTokenPayload } from '../../domain/repositories/access-token.
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(@Inject(UserAdapter) private readonly userAdapter: IUserAdapter) {
+    // super({
+    //   jwtF
+    // });
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,

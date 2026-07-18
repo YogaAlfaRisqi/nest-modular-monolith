@@ -1,8 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-// import {
-//   IUserRepository,
-//   USER_REPOSITORY,
-// } from '../domain/repositories/user.repository.interface.js';
 import {
   USER_REPOSITORY,
   type IUserRepository,
@@ -16,13 +12,26 @@ import {
   PublicUser,
 } from './user-public.service.interface.js';
 import { UserEntity } from '../domain/entities/user.entity.js';
+import { CreateUserUseCase } from '../use-cases/create-user/create-user.use-case.js';
 
 @Injectable()
 export class UserPublicService implements IUserPublicService {
   constructor(
     @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: IPasswordHasher,
+    private readonly createUserUseCase: CreateUserUseCase,
   ) {}
+
+  async create(input: {
+    tenantId: string;
+    email: string;
+    password: string;
+    firstName?: string;
+    lastName?: string;
+  }): Promise<PublicUser> {
+    const user = await this.createUserUseCase.execute(input);
+    return this.toPublic(user);
+  }
 
   async findById(tenantId: string, id: string): Promise<PublicUser | null> {
     const user = await this.userRepository.findById(tenantId, id);
